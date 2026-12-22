@@ -6,20 +6,33 @@
   "license": "MIT",
   "author": "LexKurion <contact@lexkurion.com>",
   "homepage": "https://lexkurion.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/LexKurion/tracegate.git"
+  },
   "funding": {
     "type": "github",
     "url": "https://github.com/sponsors/lexkurion"
   },
   "bin": {
-    "tracegate": "./bin/tracegate.ts"
+    "tracegate": "dist/bin/tracegate.js"
   },
   "exports": {
-    ".": "./src/index.ts"
+    ".": {
+      "types": "./dist/src/index.d.ts",
+      "import": "./dist/src/index.js"
+    }
   },
+  "files": [
+    "dist"
+  ],
   "engines": {
     "node": ">=22.18.0"
   },
   "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json && chmod +x dist/bin/tracegate.js",
+    "typecheck": "tsc --noEmit",
+    "prepack": "npm run build",
     "test": "node --test",
     "start": "node ./bin/tracegate.ts"
   },
@@ -33,5 +46,9 @@
     "github-actions",
     "traces",
     "lexkurion"
-  ]
+  ],
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  }
 }

@@ -16,14 +16,34 @@ Prompt tweaks, model upgrades, and MCP tool schema changes silently break produc
 
 ## Quickstart
 
+Requires **Node.js >=22.18.0**.
+
+### Via npm / npx
+
 ```bash
+npm install -D @lexkurion/tracegate
+
 # 1. Create starter config and sample trace
-node ./bin/tracegate.ts init
+npx @lexkurion/tracegate init
 
 # 2. Validate trace contracts
-node ./bin/tracegate.ts check --config tracegate.config.json --traces traces
+npx @lexkurion/tracegate check --config tracegate.config.json --traces traces
 
 # 3. Diff candidate runs against baseline
+npx @lexkurion/tracegate diff --baseline traces --candidate candidate-traces --format github-md
+```
+
+### Programmatic Usage
+
+```ts
+import { evaluateTrace, diffTraceAgainstBaseline, MockToolReplayer } from "@lexkurion/tracegate";
+```
+
+### From source
+
+```bash
+node ./bin/tracegate.ts init
+node ./bin/tracegate.ts check --config tracegate.config.json --traces traces
 node ./bin/tracegate.ts diff --baseline traces --candidate candidate-traces --format github-md
 ```
 
@@ -47,6 +67,7 @@ node --test
 
 If `tracegate` catches regressions before they hit production, consider sponsoring at [github.com/sponsors/lexkurion](https://github.com/sponsors/lexkurion). Corporate tiers: `sponsors@lexkurion.com`.
 
-## License
+## Repository & License
 
-MIT © 2026 [LexKurion](https://lexkurion.com)
+- GitHub: [github.com/LexKurion/tracegate](https://github.com/LexKurion/tracegate)
+- MIT © 2026 [LexKurion](https://lexkurion.com)
