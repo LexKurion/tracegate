@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { validateSuiteConfig } from "../src/config.ts";
 import { diffTraceAgainstBaseline, evaluateTrace } from "../src/evaluator.ts";
 import { formatGithubMarkdown, formatJson, formatTerminal } from "../src/reporter.ts";
 import { validateTraceFile } from "../src/schema.ts";
@@ -25,9 +26,12 @@ Usage:
 }
 
 function getFlag(args: string[], flag: string): string | undefined {
-  const idx = args.indexOf(flag);
-  if (idx === -1 || idx + 1 >= args.length) return undefined;
-  return args[idx + 1];
+  const prefix = `${flag}=`;
+  for (let i = 0; i < args.length; i += 1) {
+    if (args[i] === flag && i + 1 < args.length) return args[i + 1];
+    if (args[i].startsWith(prefix)) return args[i].slice(prefix.length);
+  }
+  return undefined;
 }
 
 function loadTraceDir(dirPath: string): Array<{ file: string; trace: TraceFile }> {
@@ -126,17 +130,28 @@ function main(): void {
   }
 
   const configPath = getFlag(argv, "--config");
-  const config: TraceSuiteConfig =
-    configPath && existsSync(resolve(configPath))
-      ? (JSON.parse(readFileSync(resolve(configPath), "utf8")) as TraceSuiteConfig)
-      : {};
+  let config: TraceSuiteConfig = {};
+  if (configPath) {
+    const resolvedConfig = resolve(configPath);
+    if (!existsSync(resolvedConfig)) {
+      throw new Error(`Config file not found: ${resolvedConfig}`);
+    }
+    config = validateSuiteConfig(JSON.parse(readFileSync(resolvedConfig, "utf8")) as unknown);
+  }
   const format = getFlag(argv, "--format") ?? "terminal";
 
   if (command === "check") {
     const tracesDir = getFlag(argv, "--traces") ?? "traces";
     const items = loadTraceDir(tracesDir);
+    if (items.length === 0) {
+      throw new Error(`No trace JSON files found in ${resolve(tracesDir)}`);
+    }
     const results: CheckResult[] = items.map(({ file, trace }) => {
-      const rule = mergeRules(config.defaults, config.rules?.[trace.id]);
+      const override =
+        config.rules && Object.hasOwn(config.rules, trace.id)
+          ? config.rules[trace.id]
+          : undefined;
+      const rule = mergeRules(config.defaults, override);
       return evaluateTrace(trace, rule, file);
     });
     const failed = results.filter((r) => !r.passed).length;
@@ -162,6 +177,9 @@ function main(): void {
     }
     const baselineItems = loadTraceDir(baselineDir);
     const candidateItems = loadTraceDir(candidateDir);
+    if (candidateItems.length === 0) {
+      throw new Error(`No candidate trace JSON files found in ${resolve(candidateDir)}`);
+    }
     const baselineMap = new Map(baselineItems.map((b) => [b.trace.id, b.trace]));
 
     const diffResults: DiffResult[] = [];

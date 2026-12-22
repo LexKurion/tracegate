@@ -1,6 +1,6 @@
 {
   "name": "@lexkurion/tracegate",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Git-native AI & MCP regression tester for CI/CD. Validate JSON trace fixtures, diff latency/cost/tool drift against baselines, replay tools offline, and emit GitHub Actions summaries.",
   "type": "module",
   "license": "MIT",

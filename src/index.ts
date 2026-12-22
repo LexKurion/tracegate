@@ -1,3 +1,4 @@
+export { validateSuiteConfig } from "./config.ts";
 export { validateTraceFile, getTotalTokens, type ValidationOutcome } from "./schema.ts";
 export { evaluateTrace, diffTraceAgainstBaseline } from "./evaluator.ts";
 export { MockToolReplayer } from "./replayer.ts";

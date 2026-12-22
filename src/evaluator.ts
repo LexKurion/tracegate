@@ -74,7 +74,7 @@ export function evaluateTrace(
     } else {
       const obj = trace.output as Record<string, unknown>;
       for (const key of rule.requiredOutputKeys) {
-        if (!(key in obj)) {
+        if (!Object.hasOwn(obj, key)) {
           violations.push({
             rule: "requiredOutputKeys",
             message: `Output JSON missing required key "${key}"`,
