@@ -28,8 +28,12 @@ Usage:
 function getFlag(args: string[], flag: string): string | undefined {
   const prefix = `${flag}=`;
   for (let i = 0; i < args.length; i += 1) {
-    if (args[i] === flag && i + 1 < args.length) return args[i + 1];
-    if (args[i].startsWith(prefix)) return args[i].slice(prefix.length);
+    let value: string | undefined;
+    if (args[i] === flag) value = args[i + 1];
+    else if (args[i].startsWith(prefix)) value = args[i].slice(prefix.length);
+    else continue;
+    if (!value || value.startsWith("--")) throw new Error(`${flag} needs a value`);
+    return value;
   }
   return undefined;
 }
@@ -201,6 +205,23 @@ function main(): void {
         continue;
       }
       diffResults.push(diffTraceAgainstBaseline(baseline, candidate, config.diffThresholds));
+    }
+
+    const candidateIds = new Set(candidateItems.map((c) => c.trace.id));
+    for (const { trace: baseline } of baselineItems) {
+      if (candidateIds.has(baseline.id)) continue;
+      diffResults.push({
+        id: baseline.id,
+        name: baseline.name,
+        passed: false,
+        latencyDeltaPct: 0,
+        costDeltaPct: 0,
+        tokenDeltaPct: 0,
+        toolSequenceChanged: false,
+        baselineTools: baseline.toolCalls.map((t) => t.tool),
+        candidateTools: [],
+        violations: [{ rule: "missingCandidate", message: `No candidate trace found for baseline "${baseline.id}"` }],
+      });
     }
 
     const failed = diffResults.filter((r) => !r.passed).length;

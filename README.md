@@ -10,7 +10,7 @@ Prompt tweaks, model upgrades, and MCP tool schema changes silently break produc
 
 - **Trace Schema Validation:** Verifies well-formed JSON trace fixtures (`id`, `model`, `latencyMs`, `tokens`, `estimatedCostUsd`, `toolCalls`, `output`).
 - **Contract Evaluation:** Assert `requiredTools`, `forbiddenTools`, `exactToolOrder`, `requiredOutputKeys`, regex `mustMatch` / `mustNotMatch`, and latency/cost/token ceilings.
-- **Baseline Diffing:** Compare candidate runs vs. Git baselines and flag percentage regressions or unexpected tool-sequence drift.
+- **Baseline Diffing:** Compare candidate runs vs. Git baselines and flag percentage regressions or unexpected tool-sequence drift. A baseline trace missing from the candidate run fails the diff.
 - **Offline Replay & Recording SDK:** `TraceRecorder` captures live tool calls into `.trace.json` files; `MockToolReplayer` replays them deterministically in unit tests.
 - **CI-Ready Outputs:** Terminal, JSON, and GitHub Actions Markdown summaries (`action.yml` included).
 
