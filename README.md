@@ -50,7 +50,7 @@ node ./bin/tracegate.ts diff --baseline traces --candidate candidate-traces --fo
 ## GitHub Actions
 
 ```yaml
-- uses: LexKurion/tracegate@v0.1.0
+- uses: LexKurion/tracegate@v0.1.1
   with:
     mode: check
     config: tracegate.config.json

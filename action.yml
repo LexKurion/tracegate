@@ -31,22 +31,30 @@ runs:
   steps:
     - name: Run TraceGate
       shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        INPUT_MODE: ${{ inputs.mode }}
+        INPUT_CONFIG: ${{ inputs.config }}
+        INPUT_TRACES: ${{ inputs.traces }}
+        INPUT_BASELINE: ${{ inputs.baseline }}
+        INPUT_CANDIDATE: ${{ inputs.candidate }}
       run: |
-        if [ "${{ inputs.mode }}" = "diff" ]; then
-          SUMMARY=$(node "${{ github.action_path }}/bin/tracegate.ts" diff \
-            --baseline "${{ inputs.baseline }}" \
-            --candidate "${{ inputs.candidate }}" \
-            --config "${{ inputs.config }}" \
-            --format github-md)
+        STATUS=0
+        if [ "${INPUT_MODE:-check}" = "diff" ]; then
+          ARGS=(diff --baseline "${INPUT_BASELINE:-}" --candidate "${INPUT_CANDIDATE:-}" --format github-md)
+          if [ -n "${INPUT_CONFIG:-}" ]; then
+            ARGS+=(--config "$INPUT_CONFIG")
+          fi
+          SUMMARY=$(node "$ACTION_PATH/bin/tracegate.ts" "${ARGS[@]}") || STATUS=$?
         else
-          SUMMARY=$(node "${{ github.action_path }}/bin/tracegate.ts" check \
-            --config "${{ inputs.config }}" \
-            --traces "${{ inputs.traces }}" \
-            --format github-md)
+          ARGS=(check --traces "${INPUT_TRACES:-traces}" --format github-md)
+          if [ -n "${INPUT_CONFIG:-}" ]; then
+            ARGS+=(--config "$INPUT_CONFIG")
+          fi
+          SUMMARY=$(node "$ACTION_PATH/bin/tracegate.ts" "${ARGS[@]}") || STATUS=$?
         fi
-        STATUS=$?
-        echo "$SUMMARY"
+        printf '%s\n' "$SUMMARY"
         if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
-          echo "$SUMMARY" >> "$GITHUB_STEP_SUMMARY"
+          printf '%s\n' "$SUMMARY" >> "$GITHUB_STEP_SUMMARY"
         fi
-        exit $STATUS
+        exit "$STATUS"
