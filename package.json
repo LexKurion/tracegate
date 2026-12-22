@@ -1,0 +1,37 @@
+{
+  "name": "@lexkurion/tracegate",
+  "version": "0.1.0",
+  "description": "Git-native AI & MCP regression tester for CI/CD. Validate JSON trace fixtures, diff latency/cost/tool drift against baselines, replay tools offline, and emit GitHub Actions summaries.",
+  "type": "module",
+  "license": "MIT",
+  "author": "LexKurion <contact@lexkurion.com>",
+  "homepage": "https://lexkurion.com",
+  "funding": {
+    "type": "github",
+    "url": "https://github.com/sponsors/lexkurion"
+  },
+  "bin": {
+    "tracegate": "./bin/tracegate.ts"
+  },
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "test": "node --test",
+    "start": "node ./bin/tracegate.ts"
+  },
+  "keywords": [
+    "ai",
+    "llm",
+    "mcp",
+    "evals",
+    "regression-testing",
+    "ci-cd",
+    "github-actions",
+    "traces",
+    "lexkurion"
+  ]
+}

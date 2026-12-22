@@ -1,0 +1,52 @@
+name: "TraceGate AI & MCP Regression Guard"
+description: "Validate AI/MCP JSON traces and detect latency, cost, token, and tool-sequence regressions in CI."
+branding:
+  icon: "check-circle"
+  color: "blue"
+
+inputs:
+  mode:
+    description: "Command to run: check or diff"
+    required: false
+    default: "check"
+  config:
+    description: "Path to tracegate.config.json"
+    required: false
+    default: "tracegate.config.json"
+  traces:
+    description: "Directory containing *.trace.json files (for check mode)"
+    required: false
+    default: "traces"
+  baseline:
+    description: "Baseline traces directory (for diff mode)"
+    required: false
+    default: ""
+  candidate:
+    description: "Candidate traces directory (for diff mode)"
+    required: false
+    default: ""
+
+runs:
+  using: "composite"
+  steps:
+    - name: Run TraceGate
+      shell: bash
+      run: |
+        if [ "${{ inputs.mode }}" = "diff" ]; then
+          SUMMARY=$(node "${{ github.action_path }}/bin/tracegate.ts" diff \
+            --baseline "${{ inputs.baseline }}" \
+            --candidate "${{ inputs.candidate }}" \
+            --config "${{ inputs.config }}" \
+            --format github-md)
+        else
+          SUMMARY=$(node "${{ github.action_path }}/bin/tracegate.ts" check \
+            --config "${{ inputs.config }}" \
+            --traces "${{ inputs.traces }}" \
+            --format github-md)
+        fi
+        STATUS=$?
+        echo "$SUMMARY"
+        if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+          echo "$SUMMARY" >> "$GITHUB_STEP_SUMMARY"
+        fi
+        exit $STATUS
