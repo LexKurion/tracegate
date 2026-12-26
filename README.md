@@ -1,4 +1,20 @@
-# @lexkurion/tracegate
+<p align="center">
+  <img src="https://raw.githubusercontent.com/LexKurion/.github/main/assets/icons/tracegate.svg" width="76" height="76" alt="tracegate icon" />
+</p>
+
+<h1 align="center">tracegate</h1>
+
+<p align="center">Git-native AI & MCP regression tester for CI/CD with contract validation & offline replay.</p>
+
+<p align="center">
+  <a href="https://github.com/LexKurion/tracegate/actions/workflows/ci.yml"><img src="https://github.com/LexKurion/tracegate/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-10b981?style=flat-square" alt="MIT License" /></a>
+  <img src="https://img.shields.io/badge/Node-%3E%3D22.18-1d4ed8?style=flat-square&logo=node.js&logoColor=white" alt="Node >=22.18" />
+  <img src="https://img.shields.io/badge/Dependencies-0%20runtime-0f172a?style=flat-square" alt="Zero Dependencies" />
+  <a href="https://github.com/sponsors/lexkurion"><img src="https://img.shields.io/badge/Sponsor-LexKurion-ea4aaa?style=flat-square&logo=githubsponsors&logoColor=white" alt="Sponsor LexKurion" /></a>
+</p>
+
+---
 
 Git-native **AI & MCP regression tester for CI/CD**. Store agent/MCP traces as plain JSON fixtures in Git, enforce tool/schema/cost contracts on every PR, diff against baseline runs, and replay tool calls offline — with zero dependencies.
 
@@ -71,3 +87,12 @@ If `tracegate` catches regressions before they hit production, consider sponsori
 
 - GitHub: [github.com/LexKurion/tracegate](https://github.com/LexKurion/tracegate)
 - MIT © 2026 [LexKurion](https://lexkurion.com)
+
+---
+
+## Part of the LexKurion Open-Source Suite
+
+Built by **[LexKurion Technology](https://lexkurion.com)** — zero-dependency, MIT-licensed production infrastructure.
+
+- Browse all 12 tools: **[github.com/LexKurion](https://github.com/LexKurion)** · **[lexkurion.com/open-source.html](https://lexkurion.com/open-source.html)**
+- Back ongoing maintenance: **[GitHub Sponsors](https://github.com/sponsors/lexkurion)**
