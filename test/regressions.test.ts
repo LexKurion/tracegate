@@ -39,3 +39,23 @@ describe("CLI regressions", () => {
     }
   });
 });
+
+describe("audit findings", () => {
+  it("check loads ./tracegate.config.json and keeps github-md table rows intact", () => {
+    const dir = mkdtempSync(join(tmpdir(), "tracegate-"));
+    try {
+      assert.equal(run("init", "--dir", dir).status, 0);
+      const config = { rules: { "lookup-order": { mustMatch: ["delivered|cancelled"] } } };
+      writeFileSync(join(dir, "tracegate.config.json"), JSON.stringify(config));
+      const res = spawnSync(process.execPath, [CLI, "check", "--format", "github-md"], {
+        cwd: dir,
+        encoding: "utf8",
+        timeout: 10_000,
+      });
+      assert.equal(res.status, 1, res.stdout);
+      assert.match(res.stdout, /\/delivered\\\|cancelled\/i \|$/m);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
