@@ -35,6 +35,11 @@ export function formatJson(report: SuiteReport): string {
   return JSON.stringify(report, null, 2);
 }
 
+// A pipe ends a table cell, even inside backticks, and a newline ends the row.
+function cell(value: string): string {
+  return value.replace(/\|/g, "\\|").replace(/\r?\n/g, " ");
+}
+
 export function formatGithubMarkdown(report: SuiteReport): string {
   const statusIcon = report.failed === 0 ? "PASS" : "FAIL";
   const lines: string[] = [];
@@ -50,8 +55,8 @@ export function formatGithubMarkdown(report: SuiteReport): string {
       const details =
         r.violations.length === 0
           ? "All assertions passed"
-          : r.violations.map((v) => `\`${v.rule}\`: ${v.message}`).join("<br>");
-      lines.push(`| \`${r.id}\` | ${r.passed ? "PASS" : "FAIL"} | ${details} |`);
+          : r.violations.map((v) => `\`${v.rule}\`: ${cell(v.message)}`).join("<br>");
+      lines.push(`| \`${cell(r.id)}\` | ${r.passed ? "PASS" : "FAIL"} | ${details} |`);
     }
   }
 
@@ -62,9 +67,9 @@ export function formatGithubMarkdown(report: SuiteReport): string {
       const vText =
         r.violations.length === 0
           ? "None"
-          : r.violations.map((v) => `\`${v.rule}\`: ${v.message}`).join("<br>");
+          : r.violations.map((v) => `\`${v.rule}\`: ${cell(v.message)}`).join("<br>");
       lines.push(
-        `| \`${r.id}\` | ${r.passed ? "PASS" : "FAIL"} | ${r.latencyDeltaPct >= 0 ? "+" : ""}${r.latencyDeltaPct}% | ${r.costDeltaPct >= 0 ? "+" : ""}${r.costDeltaPct}% | ${r.tokenDeltaPct >= 0 ? "+" : ""}${r.tokenDeltaPct}% | ${vText} |`,
+        `| \`${cell(r.id)}\` | ${r.passed ? "PASS" : "FAIL"} | ${r.latencyDeltaPct >= 0 ? "+" : ""}${r.latencyDeltaPct}% | ${r.costDeltaPct >= 0 ? "+" : ""}${r.costDeltaPct}% | ${r.tokenDeltaPct >= 0 ? "+" : ""}${r.tokenDeltaPct}% | ${vText} |`,
       );
     }
   }

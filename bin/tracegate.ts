@@ -133,7 +133,9 @@ function main(): void {
     return;
   }
 
-  const configPath = getFlag(argv, "--config");
+  const configPath =
+    getFlag(argv, "--config") ??
+    (existsSync("tracegate.config.json") ? "tracegate.config.json" : undefined);
   let config: TraceSuiteConfig = {};
   if (configPath) {
     const resolvedConfig = resolve(configPath);
